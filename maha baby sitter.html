@@ -1,0 +1,121 @@
+<!doctype html>
+
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Maha - Babysitter Booking</title>
+  <style>
+    :root{--accent:#ffffff}
+    html,body{height:100%;margin:0;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial}
+    body{background:#000;color:var(--accent);display:flex;align-items:center;justify-content:center;padding:24px}
+    .card{max-width:720px;width:100%;background:rgba(255,255,255,0.03);border-radius:12px;padding:22px;box-shadow:0 8px 30px rgba(0,0,0,0.7);backdrop-filter:blur(6px)}
+    h1{margin:0 0 8px;font-size:1.6rem}
+    p.lead{margin:0 0 18px;opacity:0.9}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    label{font-size:0.9rem;display:block;margin-bottom:6px}
+    input,textarea,select{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.12);background:transparent;color:var(--accent);outline:none}
+    textarea{min-height:90px;resize:vertical}
+    .full{grid-column:1/ -1}
+    .actions{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:14px}
+    button{background:var(--accent);color:#000;border:0;padding:10px 14px;border-radius:10px;font-weight:600;cursor:pointer}
+    button.secondary{background:transparent;border:1px solid rgba(255,255,255,0.12);color:var(--accent)}
+    .note{font-size:0.85rem;opacity:0.85;margin-top:10px}
+    .hero{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+    .hero img{width:90px;height:90px;border-radius:10px;object-fit:cover;border:1px solid rgba(255,255,255,0.06)}
+    @media (max-width:560px){.grid{grid-template-columns:1fr}.hero img{width:72px;height:72px}}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="hero">
+      <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=800&auto=format&fit=crop&crop=faces" alt="Babysitter (replace image)"/>
+      <div>
+        <h1>Book Maha — Babysitter</h1>
+        <p class="lead">Fill the form and we'll open WhatsApp with a pre-filled booking message to send to Maha.</p>
+        <div style="font-size:0.9rem;opacity:0.9">WhatsApp: <strong>+91 82488 80862</strong></div>
+      </div>
+    </div><form id="bookingForm">
+  <div class="grid">
+    <div>
+      <label for="name">Your name</label>
+      <input id="name" name="name" required placeholder="e.g. Ramesh" />
+    </div>
+    <div>
+      <label for="phone">Phone number</label>
+      <input id="phone" name="phone" required placeholder="e.g. +91 98xxxxxxx" />
+    </div>
+
+    <div>
+      <label for="date">Date</label>
+      <input id="date" name="date" type="date" required />
+    </div>
+    <div>
+      <label for="time">Time</label>
+      <input id="time" name="time" type="time" required />
+    </div>
+
+    <div class="full">
+      <label for="duration">Duration / Notes</label>
+      <input id="duration" name="duration" placeholder="e.g. 2 hours, evening shift" />
+    </div>
+
+    <div class="full">
+      <label for="message">Extra message (optional)</label>
+      <textarea id="message" name="message" placeholder="Any extra details for Maha"></textarea>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button type="button" id="previewBtn" class="secondary">Preview message</button>
+    <button type="submit">Send WhatsApp</button>
+  </div>
+
+  <div class="note">Tip: form does not actually send data to a server — it opens WhatsApp with a ready-made message. Replace the photo or phone in the code if needed.</div>
+</form>
+
+  </main>  <script>
+    // WhatsApp number (digits only, include country code 91 for India)
+    const whatsappNumber = '918248880862'; // +91 82488 80862
+
+    function buildMessage(formData){
+      const parts = [
+        'Hello Maha,',
+        '',
+        'I would like to book babysitting services. Here are the details:',
+        `Name: ${formData.get('name') || '-'} `,
+        `Contact: ${formData.get('phone') || '-'} `,
+        `Date: ${formData.get('date') || '-'} `,
+        `Time: ${formData.get('time') || '-'} `,
+        `Duration/Notes: ${formData.get('duration') || '-'} `,
+        '',
+        'Message:',
+        `${formData.get('message') || '-'} `,
+        '',
+        'Please confirm. Thank you!'
+      ];
+      return parts.join('\n');
+    }
+
+    function openWhatsApp(text){
+      const encoded = encodeURIComponent(text);
+      // prefer wa.me short link
+      const url = `https://wa.me/${whatsappNumber}?text=${encoded}`;
+      window.open(url, '_blank');
+    }
+
+    document.getElementById('bookingForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const message = buildMessage(fd);
+      openWhatsApp(message);
+    });
+
+    document.getElementById('previewBtn').addEventListener('click', function(){
+      const fd = new FormData(document.getElementById('bookingForm'));
+      const msg = buildMessage(fd);
+      // simple preview
+      alert(msg);
+    });
+  </script></body>
+</html>
